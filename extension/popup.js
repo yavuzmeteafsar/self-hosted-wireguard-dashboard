@@ -48,7 +48,7 @@ function smoothPath(pts) {
 }
 
 function renderTrend() {
-  const w = 200, h = 30;
+  const w = 200, h = 32;
   const n = Math.max(cpuHistory.length, ramHistory.length, 2);
   const step = w / (Math.max(n, 2) - 1);
 
@@ -61,13 +61,15 @@ function renderTrend() {
   const ramPts = toPoints(ramHistory.length ? ramHistory : [0]);
 
   const svg = document.getElementById("trendChart");
+  const cpuLine = smoothPath(cpuPts);
   svg.innerHTML = `
-    <path class="line" d="${smoothPath(ramPts)}" stroke="var(--ram)" opacity="0.85"></path>
-    <path class="line" d="${smoothPath(cpuPts)}" stroke="var(--cpu)"></path>
+    <path d="${cpuLine} L ${w} ${h} L 0 ${h} Z" fill="url(#trendGradientExt)"></path>
+    <path class="line" d="${smoothPath(ramPts)}" stroke="var(--accent-2)"></path>
+    <path class="line" d="${cpuLine}" stroke="var(--accent)"></path>
   `;
 }
 
-function sparkline(points, w = 60, h = 18) {
+function sparkline(points, w = 64, h = 20) {
   if (points.length < 2) return `<svg class="spark idle" width="${w}" height="${h}"></svg>`;
   const max = Math.max(...points, 1);
   const step = w / (points.length - 1);
@@ -94,19 +96,32 @@ function updatePeerHistory(peer) {
   return peerHistory[key].points;
 }
 
+const ICONS = {
+  laptop: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="11" rx="1.8"/><path d="M2 19h20"/></svg>',
+  phone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.6"/><path d="M11 18.5h2"/></svg>',
+  tablet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="2.5" width="15" height="19" rx="2.4"/><path d="M11 18.5h2"/></svg>'
+};
+
+function iconFor(name) {
+  const n = name.toLowerCase();
+  if (n.includes("ipad") || n.includes("tab")) return ICONS.tablet;
+  if (n.includes("iphone") || n.includes("phone") || n.includes("android") || n.includes("pixel") || n.includes("galaxy")) return ICONS.phone;
+  return ICONS.laptop;
+}
+
 function peerRow(p) {
   const points = updatePeerHistory(p);
   return `<div class="peer">
     <div class="peer-id">
-      <div class="signal ${p.connected ? "live" : ""}"><div class="signal-core"></div></div>
+      <div class="glyph ${p.connected ? "" : "off"}">${iconFor(p.name)}${p.connected ? '<span class="badge"></span>' : ""}</div>
       <div class="peer-text">
         <div class="peer-name">${p.name}</div>
-        <div class="peer-meta">${p.allowed_ips.replace("/32", "")} · ${fmtRelative(p.latest_handshake)}</div>
+        <div class="peer-meta">${p.allowed_ips.replace("/32", "")} · ${p.connected ? "Active " : "Seen "}${fmtRelative(p.latest_handshake)}</div>
       </div>
     </div>
     <div class="peer-chart">
       ${sparkline(points)}
-      <div class="peer-bytes"><span>↓${fmtBytes(p.rx_bytes)}</span><span>↑${fmtBytes(p.tx_bytes)}</span></div>
+      <div class="peer-bytes"><span>↓ ${fmtBytes(p.rx_bytes)}</span><span>↑ ${fmtBytes(p.tx_bytes)}</span></div>
     </div>
   </div>`;
 }
@@ -166,33 +181,37 @@ async function refresh() {
     document.getElementById("uptimeValue").textContent = fmtUptime(s.uptime_seconds);
     renderTrend();
 
-    const circumference = 150.8;
+    const circumference = 169.65;
     const offset = circumference - (s.disk_percent / 100) * circumference;
     document.getElementById("diskRing").style.strokeDashoffset = offset;
     document.getElementById("diskValue").textContent = s.disk_percent.toFixed(0) + "%";
 
-    const anyLive = data.peers.some(p => p.connected);
-    document.getElementById("headerDot").classList.toggle("live", anyLive);
+    const online = data.peers.filter(p => p.connected).length;
+    document.getElementById("headerDot").classList.toggle("live", online > 0);
+    document.getElementById("summary").textContent =
+      online > 0 ? `${online} of ${data.peers.length} devices online` : "No devices online";
+    document.getElementById("onlineCount").textContent = `${online} online`;
 
     if (data.egress) {
       const q = data.egress;
-      document.getElementById("quotaCard").style.display = "block";
-      document.getElementById("quotaValue").textContent = `${fmtGB(q.used_bytes)} / 10 TB`;
+      document.getElementById("quotaCard").style.display = "flex";
+      document.getElementById("quotaValue").innerHTML = `${(q.used_bytes / 1024 ** 3).toFixed(1)} <small>GB</small>`;
       const fill = document.getElementById("quotaFill");
       fill.style.width = q.percent + "%";
       fill.classList.toggle("warn", q.percent >= 80);
-      document.getElementById("quotaSub").textContent =
-        `${q.percent}% used this month (${q.month})`;
+      document.getElementById("quotaSub").textContent = `${q.percent}% of 10 TB · ${q.month}`;
     } else {
       document.getElementById("quotaCard").style.display = "none";
     }
 
     if (data.cost) {
       const c = data.cost;
-      document.getElementById("costCard").style.display = "block";
-      const v = document.getElementById("costValue");
-      v.textContent = new Intl.NumberFormat("en-GB", { style: "currency", currency: c.currency }).format(c.amount);
-      v.style.color = c.amount > 0 ? "var(--warn)" : "";
+      document.getElementById("costCard").style.display = "flex";
+      document.getElementById("costValue").textContent =
+        new Intl.NumberFormat("en-GB", { style: "currency", currency: c.currency }).format(c.amount);
+      const badge = document.getElementById("costBadge");
+      badge.textContent = c.amount > 0 ? "Charges detected" : "No charges";
+      badge.classList.toggle("warn", c.amount > 0);
       const t = new Date(c.updated_at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
       document.getElementById("costSub").textContent = `${c.month} · updated ${t}`;
     } else {
@@ -204,7 +223,7 @@ async function refresh() {
       `<div class="empty-state">No devices found</div>`;
 
     document.getElementById("updated").textContent =
-      "Last Updated: " + new Date(data.generated_at * 1000).toLocaleTimeString("en-GB", { hour12: false });
+      new Date(data.generated_at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
 
     showApp();
   } catch (e) {

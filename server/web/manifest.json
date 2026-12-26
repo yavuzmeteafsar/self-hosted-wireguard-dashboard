@@ -3,8 +3,8 @@
   "short_name": "VPN Status",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F3F3FF",
-  "theme_color": "#E4E4FF",
+  "background_color": "#F3F5F4",
+  "theme_color": "#F3F5F4",
   "icons": [
     {
       "src": "icons/icon-192.png",

@@ -5,147 +5,186 @@
 <title>Server-VPN Status</title>
 <style>
   :root {
-    --bg: #0a0b0d;
-    --surface: rgba(255,255,255,0.035);
-    --border: rgba(255,255,255,0.08);
-    --text: #f4f4f2;
-    --muted: #8a8d93;
-    --faint: #55585e;
-    --cpu: #60a5fa;
-    --ram: #c084fc;
-    --live: #34d399;
-    --idle: #3f4247;
-    --warn: #f2b84b;
+    --on-accent: #FFFFFF;
+    --line: #DDE3E1;
+    --material: #F3F5F4;
+    --brand: #0F5E66;
+    --bg: #F3F5F4;
+    --bg-top: #F3F5F4;
+    --card: #FFFFFF;
+    --card-press: #EEF2F1;
+    --separator: #E4E9E7;
+    --text: #14201F;
+    --muted: #5B6B68;
+    --faint: #9AA7A4;
+    --accent: #0F5E66;
+    --accent-2: #7FA39B;
+    --accent-soft: #E1ECEB;
+    --track: #E7ECEA;
+    --live: #2F9E58;
+    --warn: #C2410C;
+    --shadow: 0 0 0 1px var(--line);
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+    --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+    --on-accent: #0E1615;
+    --line: #24302E;
+    --material: #0E1615;
+    --brand: #4FA3AB;
+      --bg: #0E1615;
+      --bg-top: #0E1615;
+      --card: #16201F;
+      --card-press: #1C2827;
+      --separator: #202B29;
+      --text: #E4ECEA;
+      --muted: #8FA19D;
+      --faint: #566663;
+      --accent: #4FA3AB;
+      --accent-2: #3E6B64;
+      --accent-soft: #173A3D;
+      --track: #1F2A28;
+      --live: #3DBE6E;
+      --warn: #F08A4B;
+      --shadow: 0 0 0 1px var(--line);
+    }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    width: 320px;
-    background: var(--bg);
+    width: 340px;
     color: var(--text);
-    font-family: var(--sans);
+    font: 13px/1.4 var(--sans);
     -webkit-font-smoothing: antialiased;
+    background: var(--bg);
   }
 
-  header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 14px 8px;
+  header { display: flex; align-items: center; gap: 9px; padding: 14px 14px 4px; }
+  .logo { width: 30px; height: 30px; flex-shrink: 0; }
+  h1 { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin: 0; flex: 1; }
+  .icon-btn {
+    width: 28px; height: 28px; display: grid; place-items: center;
+    background: var(--card); box-shadow: var(--shadow);
+    border: none; border-radius: 50%; color: var(--accent); cursor: pointer;
+    transition: transform 100ms ease-out, background-color 120ms ease-out;
   }
-  .logo { width: 32px; height: 32px; flex-shrink: 0; }
-  .status-dot {
-    width: 7px; height: 7px; border-radius: 50%;
-    background: var(--idle);
-    transition: background-color 500ms cubic-bezier(0.22,1,0.36,1);
-  }
-  .status-dot.live { background: var(--live); box-shadow: 0 0 8px rgba(52,211,153,0.5); }
-  h1 { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; margin: 0; flex: 1; }
-  #gearBtn, #refreshBtn {
-    background: none; border: none; color: var(--muted); cursor: pointer;
-    font-size: 13px; padding: 3px 5px; border-radius: 6px;
-    transition: background-color 150ms ease, transform 100ms ease-out;
-  }
-  #gearBtn:active, #refreshBtn:active { transform: scale(0.9); background: var(--surface); }
-  #updated { font-size: 10px; color: var(--faint); padding: 0 14px 10px; font-variant-numeric: tabular-nums; }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .icon-btn:active { transform: scale(0.9); background: var(--card-press); }
 
-  main { padding: 0 14px 14px; }
+  .subtitle { display: flex; align-items: center; gap: 7px; padding: 0 14px 12px 53px; font-size: 11px; color: var(--muted); }
+  .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); flex-shrink: 0; transition: background-color 500ms var(--spring); }
+  .status-dot.live { background: var(--live);  }
+  #summary { flex: 1; }
+  #updated { font-variant-numeric: tabular-nums; color: var(--faint); }
 
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 12px 10px;
-    margin-bottom: 8px;
-  }
+  main { padding: 0 12px 12px; }
+
+  .card { background: var(--card); border-radius: 12px; box-shadow: var(--shadow); padding: 13px; margin-bottom: 9px; }
+  .eyebrow { font-size: 9px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
   .error-line {
-    color: var(--warn); font-size: 10px; margin-bottom: 8px;
-    padding: 7px 9px; background: rgba(242,184,75,0.08);
-    border: 1px solid rgba(242,184,75,0.2); border-radius: 8px;
+    color: var(--warn); font-size: 11px; font-weight: 500; margin-bottom: 9px;
+    padding: 9px 11px; border-radius: 12px;
+    background: color-mix(in srgb, var(--warn) 12%, var(--card));
   }
 
-  .server-row { display: flex; align-items: center; gap: 12px; }
-  .ring-wrap { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
+  .server-row { display: flex; align-items: center; gap: 13px; }
+  .ring-wrap { position: relative; width: 64px; height: 64px; flex-shrink: 0; }
   .ring-wrap svg { transform: rotate(-90deg); }
-  .ring-bg { fill: none; stroke: var(--border); stroke-width: 5; }
-  .ring-fg { fill: none; stroke: var(--warn); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 700ms cubic-bezier(0.22,1,0.36,1); }
+  .ring-bg { fill: none; stroke: var(--track); stroke-width: 7; }
+  .ring-fg { fill: none; stroke: var(--accent); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 900ms var(--spring); }
   .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .ring-value { font-size: 13px; font-weight: 700; letter-spacing: -0.02em; }
-  .ring-label { font-size: 7px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .ring-value { font-family: var(--display); font-size: 15px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .ring-label { font-size: 9px; color: var(--muted); font-weight: 500; }
 
   .chart-wrap { flex: 1; min-width: 0; }
-  .legend { display: flex; gap: 10px; margin-bottom: 4px; }
-  .legend-item { display: flex; align-items: center; gap: 4px; font-size: 9px; color: var(--muted); }
-  .legend-dot { width: 5px; height: 5px; border-radius: 50%; }
-  .legend-value { font-size: 11px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-  .trend-svg { display: block; width: 100%; height: 30px; }
-  .trend-svg path.line { fill: none; stroke-width: 1.3; stroke-linejoin: round; stroke-linecap: round; }
+  .metrics { display: flex; gap: 14px; margin-bottom: 4px; }
+  .metric .eyebrow { display: flex; align-items: center; gap: 4px; }
+  .legend-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .metric-value { font-family: var(--display); font-size: 16px; font-weight: 700; letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
+  .trend-svg { display: block; width: 100%; height: 32px; overflow: visible; }
+  .trend-svg path.line { fill: none; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
-  .up-row { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
-  .up-row .k { font-size: 9px; color: var(--muted); }
-  .up-row .v { font-size: 9px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .up-row { display: flex; justify-content: space-between; margin-top: 11px; padding-top: 10px; border-top: 0.5px solid var(--separator); font-size: 11px; }
+  .up-row .k { color: var(--muted); }
+  .up-row .v { font-weight: 600; font-variant-numeric: tabular-nums; }
 
-  .quota-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
-  .quota-title { font-size: 9px; color: var(--muted); }
-  .quota-value { font-size: 10px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; }
-  .quota-track { height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
-  .quota-fill { height: 100%; background: var(--cpu); border-radius: 2px; transition: width 700ms cubic-bezier(0.22,1,0.36,1), background-color 400ms ease; }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 9px; }
+  .tiles .card { margin: 0; display: flex; flex-direction: column; gap: 2px; min-height: 96px; }
+  .tile-value { font-family: var(--display); font-size: 18px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: auto; }
+  .tile-value small { font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .tile-sub { font-size: 10px; color: var(--muted); }
+  .quota-track { height: 5px; border-radius: 3px; background: var(--track); overflow: hidden; margin-top: 6px; }
+  .quota-fill { height: 100%; min-width: 5px; background: var(--accent); border-radius: 3px; transition: width 900ms var(--spring), background-color 400ms ease; }
   .quota-fill.warn { background: var(--warn); }
-  .quota-sub { font-size: 8px; color: var(--faint); margin-top: 5px; }
+  .cost-badge { align-self: flex-start; font-size: 9px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 7px; border-radius: 999px; margin-top: 4px; }
+  .cost-badge.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent); }
 
-  .section-label { font-size: 9px; color: var(--muted); margin: 10px 2px 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 14px 4px 7px; }
+  .section-head h2 { font-family: var(--display); font-size: 14px; font-weight: 700; letter-spacing: -0.015em; margin: 0; }
+  .section-head span { font-size: 11px; color: var(--muted); }
 
-  .peer { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; }
-  .peer + .peer { border-top: 1px solid var(--border); }
-  .peer-id { display: flex; align-items: center; gap: 7px; min-width: 0; }
-  .signal { position: relative; width: 6px; height: 6px; flex-shrink: 0; }
-  .signal-core { position: absolute; inset: 0; border-radius: 50%; background: var(--idle); transition: background-color 500ms cubic-bezier(0.22,1,0.36,1); }
-  .signal.live .signal-core { background: var(--live); }
-  .signal.live::after {
-    content: ""; position: absolute; inset: 0; border-radius: 50%;
-    border: 1px solid var(--live); animation: ping 2.4s cubic-bezier(0,0,0.2,1) infinite;
-  }
-  @keyframes ping { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(2.6); opacity: 0; } }
+  #peersCard { padding: 3px 0; overflow: hidden; }
+  .peer { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; padding: 9px 12px; }
+  .peer + .peer::before { content: ""; position: absolute; top: 0; left: 52px; right: 0; border-top: 0.5px solid var(--separator); }
+  .peer-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .glyph { position: relative; width: 30px; height: 30px; flex-shrink: 0; border-radius: 7px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+  .glyph svg { width: 16px; height: 16px; }
+  .glyph.off { background: var(--track); color: var(--faint); }
+  .glyph .badge { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--live); border: 2px solid var(--card); }
+  @media (prefers-color-scheme: dark) { .glyph .badge { border-color: var(--card); } }
   .peer-text { min-width: 0; }
-  .peer-name { font-size: 11px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .peer-meta { font-size: 9px; color: var(--faint); margin-top: 1px; }
-  .peer-chart { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
-  .peer-bytes { font-size: 8px; color: var(--muted); display: flex; gap: 6px; }
+  .peer-name { font-size: 12px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .peer-meta { font-size: 10px; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .peer-chart { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+  .peer-bytes { font-size: 9px; color: var(--muted); display: flex; gap: 6px; font-variant-numeric: tabular-nums; }
   .spark { display: block; }
-  .spark path.line { fill: none; stroke: var(--cpu); stroke-width: 1.1; opacity: 0.9; }
+  .spark path.line { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; }
   .spark path.area { stroke: none; fill: url(#sparkGradientExt); }
-  .spark.idle path.line { stroke: var(--idle); }
+  .spark.idle path.line { stroke: var(--faint); }
+  .spark.idle path.area { fill: none; }
+  .empty-state { padding: 16px 0; text-align: center; color: var(--muted); font-size: 11px; }
 
-  .empty-state { padding: 14px 0; text-align: center; color: var(--faint); font-size: 10px; }
-
-  #settings { padding: 14px; }
-  #settings label { display: block; font-size: 10px; color: var(--muted); margin-top: 10px; }
+  #settings { padding: 4px 12px 14px; }
+  #settings .card { padding: 14px; }
+  #settings label { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 10px 2px 5px; }
+  #settings label:first-child { margin-top: 0; }
   #settings input {
-    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
-    background: rgba(255,255,255,0.04); color: var(--text); font-family: var(--sans);
-    font-size: 12px; margin-top: 4px; outline: none;
-    transition: border-color 200ms ease;
+    width: 100%; padding: 10px 11px; border-radius: 10px; border: 1px solid transparent;
+    background: var(--track); color: var(--text); font: 13px var(--sans); outline: none;
+    transition: border-color 200ms ease, box-shadow 200ms ease;
   }
-  #settings input:focus { border-color: var(--cpu); }
+  #settings input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   #settings button {
-    width: 100%; padding: 9px; border-radius: 8px; border: none; background: var(--text);
-    color: #0a0b0d; font-weight: 600; font-size: 12px; margin-top: 12px; cursor: pointer;
-    transition: transform 100ms ease-out, opacity 150ms ease-out;
+    width: 100%; padding: 10px; border-radius: 10px; border: none; background: var(--brand);
+    color: var(--on-accent); font: 600 13px var(--sans); margin-top: 14px; cursor: pointer;
+    transition: transform 100ms ease-out, filter 150ms ease-out;
   }
-  #settings button:active { transform: scale(0.97); opacity: 0.85; }
+  #settings button:active { transform: scale(0.97); filter: brightness(0.92); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ring-fg, .quota-fill, .status-dot { transition: none; }
+    .icon-btn:active, #settings button:active { transform: none; }
+  }
+  #trendChart path:not(.line) { display: none; }
+  #sparkGradient stop, #sparkGradientExt stop { stop-color: var(--accent); }
 </style>
 </head>
 <body>
 
 <header>
   <img class="logo" src="icons/icon48.png" alt="">
-  <div class="status-dot" id="headerDot"></div>
-  <h1>Server-VPN Status</h1>
-  <button id="refreshBtn" title="Refresh">⟳</button>
-  <button id="gearBtn" title="Settings">⚙</button>
+  <h1>Server-VPN</h1>
+  <button class="icon-btn" id="refreshBtn" title="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  <button class="icon-btn" id="gearBtn" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </header>
-<div id="updated">Last Updated: —</div>
+<div class="subtitle">
+  <span class="status-dot" id="headerDot"></span>
+  <span id="summary">—</span>
+  <span id="updated">—</span>
+</div>
 
 <main id="app" style="display:none;">
   <div id="errorBox"></div>
@@ -153,65 +192,82 @@
   <div class="card">
     <div class="server-row">
       <div class="ring-wrap">
-        <svg width="56" height="56" viewBox="0 0 56 56">
-          <circle class="ring-bg" cx="28" cy="28" r="24"></circle>
-          <circle class="ring-fg" id="diskRing" cx="28" cy="28" r="24" stroke-dasharray="150.8" stroke-dashoffset="150.8"></circle>
+        <svg width="64" height="64" viewBox="0 0 64 64">
+          <circle class="ring-bg" cx="32" cy="32" r="27"></circle>
+          <circle class="ring-fg" id="diskRing" cx="32" cy="32" r="27" stroke-dasharray="169.65" stroke-dashoffset="169.65"></circle>
         </svg>
         <div class="ring-center">
           <div class="ring-value" id="diskValue">—</div>
-          <div class="ring-label">disk</div>
+          <div class="ring-label">Disk</div>
         </div>
       </div>
       <div class="chart-wrap">
-        <div class="legend">
-          <div class="legend-item"><span class="legend-dot" style="background:var(--cpu)"></span>cpu <span class="legend-value" id="cpuValue">—</span></div>
-          <div class="legend-item"><span class="legend-dot" style="background:var(--ram)"></span>ram <span class="legend-value" id="ramValue">—</span></div>
+        <div class="metrics">
+          <div class="metric">
+            <div class="eyebrow"><span class="legend-dot" style="background:var(--accent)"></span>CPU</div>
+            <div class="metric-value" id="cpuValue">—</div>
+          </div>
+          <div class="metric">
+            <div class="eyebrow"><span class="legend-dot" style="background:var(--accent-2)"></span>RAM</div>
+            <div class="metric-value" id="ramValue">—</div>
+          </div>
         </div>
-        <svg class="trend-svg" id="trendChart" viewBox="0 0 200 30" preserveAspectRatio="none"></svg>
+        <svg class="trend-svg" id="trendChart" viewBox="0 0 200 32" preserveAspectRatio="none"></svg>
       </div>
     </div>
     <div class="up-row">
-      <span class="k">Working For:</span>
+      <span class="k">Uptime</span>
       <span class="v" id="uptimeValue">—</span>
     </div>
   </div>
 
-  <div class="card" id="quotaCard" style="display:none;">
-    <div class="quota-head">
-      <span class="quota-title">Oracle Free Tier Egress</span>
-      <span class="quota-value" id="quotaValue">—</span>
+  <div class="tiles">
+    <div class="card" id="quotaCard" style="display:none;">
+      <span class="eyebrow">Outbound Data</span>
+      <span class="tile-value" id="quotaValue">—</span>
+      <span class="tile-sub" id="quotaSub">—</span>
+      <div class="quota-track"><div class="quota-fill" id="quotaFill" style="width:0%"></div></div>
     </div>
-    <div class="quota-track"><div class="quota-fill" id="quotaFill" style="width:0%"></div></div>
-    <div class="quota-sub" id="quotaSub">—</div>
+    <div class="card" id="costCard" style="display:none;">
+      <span class="eyebrow">Oracle Cost</span>
+      <span class="tile-value" id="costValue">—</span>
+      <span class="tile-sub" id="costSub">—</span>
+      <span class="cost-badge" id="costBadge">No charges</span>
+    </div>
   </div>
 
-  <div class="card" id="costCard" style="display:none;">
-    <div class="quota-head">
-      <span class="quota-title">Oracle Cloud Cost</span>
-      <span class="quota-value" id="costValue">—</span>
-    </div>
-    <div class="quota-sub" id="costSub">—</div>
+  <div class="section-head">
+    <h2>Devices</h2>
+    <span id="onlineCount">—</span>
   </div>
-
-  <div class="section-label">Devices</div>
-  <div class="card" id="peersCard" style="padding:0;">
+  <div class="card" id="peersCard">
     <div id="peers"></div>
   </div>
 </main>
 
 <div id="settings" style="display:none;">
-  <label>Dashboard URL (e.g. https://vpn.example.com)</label>
-  <input id="apiUrl" type="text" placeholder="https://...">
-  <label>Token</label>
-  <input id="apiToken" type="password" placeholder="Token">
-  <button id="saveBtn">Save</button>
+  <div class="card">
+    <label>Dashboard URL (e.g. https://vpn.example.com)</label>
+    <input id="apiUrl" type="text" placeholder="https://...">
+    <label>Token</label>
+    <input id="apiToken" type="password" placeholder="Token">
+    <button id="saveBtn">Save</button>
+  </div>
 </div>
 
-<svg width="0" height="0" style="position:absolute">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="sparkGradientExt" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#0F5E66" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0F5E66" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="trendGradientExt" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0F5E66" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0F5E66" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ringGradientExt" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0F5E66"/>
+      <stop offset="100%" stop-color="#0F5E66"/>
     </linearGradient>
   </defs>
 </svg>

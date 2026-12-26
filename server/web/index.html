@@ -10,28 +10,29 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="VPN">
-<meta name="theme-color" content="#E4E4FF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0D0C22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F5F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1615" media="(prefers-color-scheme: dark)">
 <style>
   :root {
-    --periwinkle: #6260FF;
-    --lavender: #E4E4FF;
-    --bg: #F3F3FF;
-    --bg-top: #E4E4FF;
+    --on-accent: #FFFFFF;
+    --line: #DDE3E1;
+    --brand: #0F5E66;
+    --bg: #F3F5F4;
+    --bg-top: #F3F5F4;
     --card: #FFFFFF;
-    --card-press: #F7F7FF;
-    --material: rgba(243,243,255,0.72);
-    --separator: rgba(98,96,255,0.12);
-    --text: #15143A;
-    --muted: #6A6992;
-    --faint: #A2A1C4;
-    --accent: #6260FF;
-    --accent-2: #A9A8FF;
-    --accent-soft: #E4E4FF;
-    --track: #ECECFF;
-    --live: #34C759;
-    --warn: #FF9500;
-    --shadow: 0 1px 2px rgba(35,33,110,0.05), 0 10px 30px -12px rgba(98,96,255,0.22);
+    --card-press: #EEF2F1;
+    --material: #F3F5F4;
+    --separator: #E4E9E7;
+    --text: #14201F;
+    --muted: #5B6B68;
+    --faint: #9AA7A4;
+    --accent: #0F5E66;
+    --accent-2: #7FA39B;
+    --accent-soft: #E1ECEB;
+    --track: #E7ECEA;
+    --live: #2F9E58;
+    --warn: #C2410C;
+    --shadow: 0 0 0 1px var(--line);
     --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", sans-serif;
     --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Segoe UI", sans-serif;
     --spring: cubic-bezier(0.22, 1, 0.36, 1);
@@ -39,22 +40,25 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0D0C22;
-      --bg-top: #1B1950;
-      --card: rgba(228,228,255,0.055);
-      --card-press: rgba(228,228,255,0.09);
-      --material: rgba(13,12,34,0.68);
-      --separator: rgba(228,228,255,0.08);
-      --text: #F2F2FF;
-      --muted: #9F9EC8;
-      --faint: #5F5E8A;
-      --accent: #8583FF;
-      --accent-2: #4B49B8;
-      --accent-soft: rgba(98,96,255,0.2);
-      --track: rgba(228,228,255,0.08);
-      --live: #30D158;
-      --warn: #FF9F0A;
-      --shadow: 0 0 0 1px rgba(228,228,255,0.06);
+    --on-accent: #0E1615;
+    --line: #24302E;
+    --brand: #4FA3AB;
+      --bg: #0E1615;
+      --bg-top: #0E1615;
+      --card: #16201F;
+      --card-press: #1C2827;
+      --material: #0E1615;
+      --separator: #202B29;
+      --text: #E4ECEA;
+      --muted: #8FA19D;
+      --faint: #566663;
+      --accent: #4FA3AB;
+      --accent-2: #3E6B64;
+      --accent-soft: #173A3D;
+      --track: #1F2A28;
+      --live: #3DBE6E;
+      --warn: #F08A4B;
+      --shadow: 0 0 0 1px var(--line);
     }
   }
 
@@ -65,10 +69,7 @@
     color: var(--text);
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
-    background:
-      radial-gradient(120% 60% at 50% -10%, var(--bg-top) 0%, transparent 70%),
-      var(--bg);
-    background-attachment: fixed;
+    background: var(--bg);
   }
   .app { width: 100%; max-width: 480px; margin: 0 auto; padding: 0 16px 56px; }
 
@@ -77,11 +78,8 @@
     display: flex; align-items: center; gap: 10px;
     padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
     margin: 0 -16px;
-    background: var(--material);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
-    mask-image: linear-gradient(to bottom, #000 80%, transparent);
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
   }
   .logo { width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
   .bar-title { font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.01em; flex: 1; }
@@ -101,11 +99,11 @@
   }
   .subtitle { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 0.9375rem; color: var(--muted); }
   .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); transition: background-color 500ms var(--spring), box-shadow 500ms var(--spring); }
-  .status-dot.live { background: var(--live); box-shadow: 0 0 0 4px color-mix(in srgb, var(--live) 18%, transparent); }
+  .status-dot.live { background: var(--live);  }
 
   .card {
     background: var(--card);
-    border-radius: 22px;
+    border-radius: 12px;
     box-shadow: var(--shadow);
     padding: 18px;
     margin-bottom: 12px;
@@ -122,7 +120,7 @@
   .ring-wrap { position: relative; width: 104px; height: 104px; }
   .ring-wrap svg { transform: rotate(-90deg); }
   .ring-bg { fill: none; stroke: var(--track); stroke-width: 10; }
-  .ring-fg { fill: none; stroke: url(#ringGradient); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 900ms var(--spring); }
+  .ring-fg { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 900ms var(--spring); }
   .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .ring-value { font-family: var(--display); font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
   .ring-label { font-size: 0.6875rem; color: var(--muted); font-weight: 500; }
@@ -166,7 +164,7 @@
   .peer-id { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .glyph {
     position: relative; width: 38px; height: 38px; flex-shrink: 0;
-    border-radius: 11px; background: var(--accent-soft); color: var(--accent);
+    border-radius: 8px; background: var(--accent-soft); color: var(--accent);
     display: grid; place-items: center;
   }
   .glyph svg { width: 20px; height: 20px; }
@@ -176,7 +174,7 @@
     width: 12px; height: 12px; border-radius: 50%;
     background: var(--live); border: 2.5px solid var(--card);
   }
-  @media (prefers-color-scheme: dark) { .glyph .badge { border-color: #17163A; } }
+  @media (prefers-color-scheme: dark) { .glyph .badge { border-color: var(--card); } }
   .peer-text { min-width: 0; }
   .peer-name { font-size: 0.9375rem; font-weight: 500; letter-spacing: -0.005em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .peer-meta { font-size: 0.75rem; color: var(--muted); margin-top: 1px; font-variant-numeric: tabular-nums; }
@@ -191,7 +189,7 @@
 
   #login { padding-top: 14vh; }
   #login .card { max-width: 340px; margin: 0 auto; padding: 30px 24px 24px; text-align: center; }
-  #login .logo { width: 56px; height: 56px; border-radius: 14px; margin-bottom: 14px; }
+  #login .logo { width: 56px; height: 56px; border-radius: 50%; margin-bottom: 14px; }
   #login h2 { font-family: var(--display); font-size: 1.375rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 4px; }
   #login p { font-size: 0.875rem; color: var(--muted); margin: 0 0 20px; }
   #login input {
@@ -203,7 +201,7 @@
   #login input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
   #login button {
     width: 100%; margin-top: 12px; padding: 13px; border: none; border-radius: 12px;
-    background: var(--periwinkle); color: #fff;
+    background: var(--brand); color: var(--on-accent);
     font: 600 0.9375rem var(--sans); cursor: pointer;
     transition: transform 100ms ease-out, filter 150ms ease-out;
   }
@@ -213,12 +211,11 @@
     .ring-fg, .quota-fill, .status-dot { transition: none; }
     #login button:active { transform: none; }
   }
-  @media (prefers-reduced-transparency: reduce) {
-    .bar { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; }
-  }
   @media (prefers-contrast: more) {
     .card { box-shadow: 0 0 0 1px var(--muted); }
   }
+  #trendChart path:not(.line) { display: none; }
+  #sparkGradient stop, #sparkGradientExt stop { stop-color: var(--accent); }
 </style>
 </head>
 <body>
@@ -290,7 +287,7 @@
       <span class="eyebrow">Oracle Cost</span>
       <span class="tile-value" id="costValue">—</span>
       <span class="tile-sub" id="costSub">—</span>
-      <span class="cost-badge" id="costBadge">Always Free</span>
+      <span class="cost-badge" id="costBadge">No charges</span>
     </div>
   </div>
 
@@ -306,16 +303,16 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <linearGradient id="sparkGradient" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#6260FF" stop-opacity="0.28"/>
-      <stop offset="100%" stop-color="#6260FF" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#0F5E66" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#0F5E66" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="trendGradient" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#6260FF" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#6260FF" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#0F5E66" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#0F5E66" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="ringGradient" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#8B89FF"/>
-      <stop offset="100%" stop-color="#6260FF"/>
+      <stop offset="0%" stop-color="#0F5E66"/>
+      <stop offset="100%" stop-color="#0F5E66"/>
     </linearGradient>
   </defs>
 </svg>
@@ -335,7 +332,7 @@ const ICONS = {
 function iconFor(name) {
   const n = name.toLowerCase();
   if (n.includes("ipad") || n.includes("tab")) return ICONS.tablet;
-  if (n.includes("iphone") || n.includes("phone") || n.includes("android")) return ICONS.phone;
+  if (n.includes("iphone") || n.includes("phone") || n.includes("android") || n.includes("pixel") || n.includes("galaxy")) return ICONS.phone;
   return ICONS.laptop;
 }
 
@@ -503,7 +500,7 @@ async function refresh() {
       const t = new Date(c.updated_at * 1000).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
       document.getElementById("costSub").textContent = `${c.month} · updated ${t}`;
       const badge = document.getElementById("costBadge");
-      badge.textContent = c.amount > 0 ? "Charges detected" : "Always Free";
+      badge.textContent = c.amount > 0 ? "Charges detected" : "No charges";
       badge.classList.toggle("warn", c.amount > 0);
     } else {
       document.getElementById("costCard").style.display = "none";
